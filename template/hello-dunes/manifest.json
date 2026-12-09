@@ -1,0 +1,91 @@
+{
+  "slug": "hello-dunes",
+  "schema_version": "1",
+  "engine_min": "1.0.0",
+  "version": "1.0.0",
+  "name": {
+    "en": "Hello Dunes",
+    "zh": "沙丘初语"
+  },
+  "author": "Your Name",
+  "official": false,
+  "locales": ["en", "zh"],
+  "terrain": [
+    {
+      "id": "sand_dune",
+      "name_key": "t_sand_dune",
+      "walkable": true,
+      "fray_resist": 0.5,
+      "resource_bonus": { "thread": 0.5 },
+      "color": "#E8D8A8",
+      "weight_in_mod_pool": 0.6
+    },
+    {
+      "id": "glass_mirage",
+      "name_key": "t_glass_mirage",
+      "walkable": false,
+      "fray_resist": 0.8,
+      "color": "#9FC4D8",
+      "weight_in_mod_pool": 0.4
+    }
+  ],
+  "structures": [
+    {
+      "id": "dune_shrine",
+      "name_key": "s_dune_shrine",
+      "cost": { "thread": 8 },
+      "effect": { "scan_radius": 1 },
+      "icon": "icons/dune_shrine.svg"
+    }
+  ],
+  "events": [
+    {
+      "id": "dune_sift",
+      "name_key": "e_dune_sift",
+      "trigger": { "tick_probability": 0.0004, "terrain_any": ["sand_dune"] },
+      "effect": { "resource_add": { "dye": 1 } },
+      "narrative_key": "n_dune_sift"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "weave_the_dunes",
+      "tier": "mid",
+      "goal": { "structures_built": 5 },
+      "reward_kp": 20,
+      "name_key": "c_weave_the_dunes"
+    }
+  ],
+  "npc": [
+    {
+      "id": "dune_guide",
+      "name_key": "n_dune_guide",
+      "archetype": "sage",
+      "topics": ["sand_dune", "dune_shrine"],
+      "can_promise": ["directions", "lore"]
+    }
+  ],
+  "visual": { "palette": { "accent": "#C2A15C", "dune": "#E8D8A8" } },
+  "narrative": {
+    "en": {
+      "t_sand_dune": "Warm ridges that hold the weave when the wind rests.",
+      "t_glass_mirage": "A still sheet of light the loom refuses to cross.",
+      "s_dune_shrine": "Dune Shrine",
+      "e_dune_sift": "The tide of sand combs a loose dye thread from the ridge.",
+      "n_dune_sift": "The sand tide rolls in and leaves a bright thread behind.",
+      "n_dune_guide": "The dune keeper reads the wind the way others read the loom.",
+      "c_weave_the_dunes": "Weave the Dunes",
+      "n_dune_hello": "Every pattern begins with a single strand."
+    },
+    "zh": {
+      "t_sand_dune": "温热的沙脊，风歇时替织线稳住阵脚。",
+      "t_glass_mirage": "一爿静止的光面，织机拒绝跨越。",
+      "s_dune_shrine": "沙丘祠",
+      "e_dune_sift": "沙潮从沙脊上梳下一根松脱的染线。",
+      "n_dune_sift": "沙潮涌来，留下一根明亮的线头。",
+      "n_dune_guide": "沙丘守望者读风，正如别人读织机。",
+      "c_weave_the_dunes": "织沙之契",
+      "n_dune_hello": "一切纹样都从一根线开始。"
+    }
+  }
+}
