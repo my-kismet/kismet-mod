@@ -1,77 +1,79 @@
-# MyKismet · 开发者与玩家手册
+> 中文版：[README_CN.md](./README_CN.md)
 
-《MyKismet / The Loom · 织机》是一款**像素风、浏览器里跑的沙盒世界**：你写下计划（比如「往东走三步，砍那棵树」），织机把计划拆成确定性指令执行；每条命都会死，但你点亮的节点会把名字留在墙上。
+# MyKismet · Developer and Player Handbook
 
-- 游戏入口：<https://kismet.my/>
-- 免注册试玩：<https://kismet.my/> → 「先试玩，免注册」
-- 作品目录：<https://kismet.my/mods>
-- 作者面板（上传作品）：<https://kismet.my/dev>
+《MyKismet / The Loom · 织机》is a **pixel-art sandbox world that runs in your browser**: you write a plan (for example "walk three tiles east and chop that tree"), and the Loom breaks the plan into deterministic instructions and executes them. Every character dies eventually, but the nodes you light up keep your name on the wall.
 
-这个仓库**只放公开的说明书、规范与模板**。游戏本体（引擎、服务端、前端）的源码不开源，这是有意的选择：世界要能长期稳定地跑，就必须有人能为它的规则负责。
+- Game: <https://kismet.my/>
+- Free trial without an account: <https://kismet.my/> → "先试玩，免注册" (try it first, no signup)
+- Mod catalogue: <https://kismet.my/mods>
+- Author dashboard (upload mods): <https://kismet.my/dev>
 
----
-
-## 一、怎么玩（30 秒读完）
-
-1. **打开网站，点「先试玩，免注册」** —— 不需要邮箱，立刻拿到一个角色。
-2. **在计划框里用一句话说你要做什么** —— 中文英文都行，例如：
-   - `往东走 2 格，采一次线`
-   - `在这里建一座纺锤仓`
-   - `向四周扫描一次`
-3. **看结果** —— 织机会告诉你它到底执行了什么、消耗了什么、还剩几条命与几点行动力。
-
-每天的行动力有限（UTC 0 点重置，北京时间 8 点），命运点（KP）也会随着写计划消耗。想要长期账号（角色、纪念墙、作品发布）时用邮箱登录即可——登录方式是**一次性邮件链接**，没有密码要记。
+This repository holds **only the public documentation, specs and templates**. The game itself (engine, server, frontend) is not open source, and that is deliberate: a world that has to run reliably for years needs someone who is accountable for its rules.
 
 ---
 
-## 二、怎么参与开发（不写代码）
+## 1. How to play (30-second read)
 
-mod 是**声明式**的：一份 `manifest.json` 描述地形、结构、事件、契约与叙事文本，不需要写逻辑代码（引擎按白名单执行）。
+1. **Open the site and click "先试玩，免注册"** — no email needed, you get a character immediately.
+2. **Describe what you want to do in one line in the plan box** — English or Chinese both work, for example:
+   - `walk 2 tiles east, harvest thread once`
+   - `build a spindle warehouse here`
+   - `scan the surrounding area once`
+3. **Read the result** — the Loom tells you exactly what it executed, what it consumed, and how many lives and action points you have left.
 
-- **15 分钟上手**：[`quickstart.md`](./quickstart.md)
-- **字段逐条解释**：[`manifest-reference.md`](./manifest-reference.md)
-- **效果白名单**（你能改什么、不能改什么）：[`effects-whitelist.md`](./effects-whitelist.md)
-- **叙事写法**：[`narrative-guide.md`](./narrative-guide.md)
-- **生命周期**（试玩区 → 主陆 → 下架）：[`lifecycle.md`](./lifecycle.md)
-- **可直接复制的模板**：[`template/hello-dunes/`](./template/hello-dunes/)（含 manifest、图标、README）
-
-### 提交作品（现在就能做）
-
-1. 照 [`template/hello-dunes/`](./template/hello-dunes/) 改 `manifest.json`；
-2. 把目录打成 zip（≤2 MB，≤100 个文件）；
-3. 登录后打开 <https://kismet.my/dev>，在「提交作品」处选择 zip 上传。
-
-线上会用与服务端**同一份实现**重跑校验 + QA 断言，被拒时逐条告诉你 `path — problem — fix`，改完重新上传即可，不收费、不限次数。试玩区（Stage 0）**0 等待 0 人工**，全服可见可启用。
-
-### 工具现状（如实说明）
-
-`kismet-mod` 命令行工具（validate / pack / simulate）**目前还没有发布到 npm**，它只随游戏仓库存在。所以：
-
-- **不需要它也能做完全部流程**：改 JSON → 网站上传 → 看报告 → 改 → 再上传。
-- 手上有游戏源码、想在本地先跑一遍的：`node packages/mod-cli/bin/kismet-mod.js validate|pack|simulate <dir>`，行为规范见 [`cli.md`](./cli.md)。
+Action points are limited per day (reset at 00:00 UTC, 08:00 Beijing time), and fate points (KP) are spent as you write plans. When you want a long-lived account (characters, memorial wall, publishing mods), sign in with your email — sign-in is a **one-time email link**, there is no password to remember.
 
 ---
 
-## 三、这个仓库里有什么
+## 2. How to contribute (without writing code)
+
+Mods are **declarative**: a single `manifest.json` describes terrain, structures, events, contracts and narrative text. No logic code is needed — the engine executes a whitelist.
+
+- **15-minute intro**: [`quickstart.md`](./quickstart.md)
+- **Every field explained**: [`manifest-reference.md`](./manifest-reference.md)
+- **Effect whitelist** (what you can and cannot change): [`effects-whitelist.md`](./effects-whitelist.md)
+- **Writing narrative**: [`narrative-guide.md`](./narrative-guide.md)
+- **Lifecycle** (sandbox → mainland → retired): [`lifecycle.md`](./lifecycle.md)
+- **Template you can copy**: [`template/hello-dunes/`](./template/hello-dunes/) (manifest, icons and README included)
+
+### Submit a mod (you can do this today)
+
+1. Copy [`template/hello-dunes/`](./template/hello-dunes/) and edit `manifest.json`;
+2. Zip the directory (≤2 MB, ≤100 files);
+3. Sign in, open <https://kismet.my/dev>, and upload the zip under "提交作品" (submit a mod).
+
+The server re-runs validation + QA assertions using **the same implementation** it runs in production. If your package is rejected you get one line per problem in the form `path — problem — fix`; fix it and upload again. No fee, no limit on attempts. The sandbox (Stage 0) is **0 wait, 0 human review**, visible and enable-able for the whole server.
+
+### Tooling status (stated plainly)
+
+The `kismet-mod` command-line tool (validate / pack / simulate) is **not published to npm yet**; it only exists inside the game repository. So:
+
+- **You do not need it to complete the whole flow**: edit JSON → upload on the site → read the report → fix → upload again.
+- If you do have the game source and want to run things locally: `node packages/mod-cli/bin/kismet-mod.js validate|pack|simulate <dir>`. The behavior spec is in [`cli.md`](./cli.md).
+
+---
+
+## 3. What is in this repository
 
 ```
-quickstart.md          15 分钟从模板到提交
-manifest-reference.md  manifest 字段逐条（含取值范围与默认值）
-effects-whitelist.md   结构/事件可用的效果键（白名单，其余一律无效）
-lifecycle.md           作品从提交到下架的六个阶段与审核标准
-narrative-guide.md     叙事文本的写法与禁忌
-cli.md                 命令行工具的命令、参数与退出码（行为规范）
-template/hello-dunes/  最小可跑的示例 mod
+quickstart.md          15 minutes from template to submission
+manifest-reference.md  every manifest field (with ranges and defaults)
+effects-whitelist.md   effect keys available to structures/events (whitelist; anything else is void)
+lifecycle.md           the six stages from submission to retirement, plus review criteria
+narrative-guide.md     how to write narrative text, and what to avoid
+cli.md                 command-line tool: commands, arguments and exit codes (behavior spec)
+template/hello-dunes/  the smallest mod that runs
 ```
 
-## 四、反馈与问题
+## 4. Feedback and questions
 
-- 玩法、平衡、世界规则的问题：开 issue，标题写清「玩法」。
-- mod 规范与文档的问题：开 issue，标题写清「文档」。
-- 想投放广告 / 商务：<mailto:loom-report@kismet.my>。
-- 安全问题：**不要开公开 issue**，发邮件到 `security@kismet.my`。
+- Gameplay, balance, world-rule questions: open an issue with "gameplay" in the title.
+- Mod spec and documentation questions: open an issue with "docs" in the title.
+- Advertising / business: <mailto:loom-report@kismet.my>.
+- Security: **do not open a public issue**; email `security@kismet.my`.
 
-## 五、边界
+## 5. Boundaries
 
-- 本仓库内容（文档与模板）可自由取用与修改用于你自己的 mod；游戏本体源码不在本仓库、也不对外发布。
-- 我们不会要求你提供密码；登录永远只有「一次性邮件链接」与「会话密钥」两种方式。任何向你索要密码的都不是我们。
+- Everything here (documentation and templates) is free to take and modify for your own mod. The game source is not in this repository and is not published.
+- We will never ask for your password. Sign-in is only ever a **one-time email link** or a **session key**. Anyone who asks you for a password is not us.

@@ -1,38 +1,42 @@
-# 叙事指南（narrative-guide）——织机隐喻与正向协议
+> 中文版：[narrative-guide.zh-CN.md](./narrative-guide.zh-CN.md)
 
-> 适用范围：mod 的全部用户可见文本——`name`（en/zh）、`narrative`（内嵌或
-> `i18n` 文件）、事件 `narrative_key`、契约 `name_key`、NPC 文本。
-> 机器层（SSOT 13.7）会逐字扫描这些文本：**禁词命中 = 拒绝上架（E5001）**，
-> 规则完全公开、零人工零裁量。本页就是那份公开规则。
+# Narrative guide — the Loom metaphor and the positive protocol
 
-## 1. 织机隐喻措辞规范
+> Scope: all user-visible text of a mod — `name` (en/zh), `narrative` (inline or `i18n` files),
+> event `narrative_key`, contract `name_key`, NPC text.
+> The machine layer (SSOT 13.7) scans this text word by word: **a blocked-word hit = rejected, not
+> listed (E5001)**. The rules are fully public, with zero human review and zero discretion. This
+> page is that public rule set.
 
-MyKismet 的世界观是一台巨大的织机（The Loom），世界由线织成、由脱线侵蚀。
-你的文本应该活在这个隐喻里，而不是现代 UI 或奇幻俗套里：
+## 1. Wording rules inside the Loom metaphor
 
-| 概念 | 推荐说法 | 避免 |
+MyKismet's world is one enormous Loom: the world is woven from thread and eroded by unravelling.
+Your text should live inside that metaphor, not in modern UI language or fantasy clichés:
+
+| Concept | Prefer | Avoid |
 |------|---------|------|
-| 资源 thread | 织线 / 丝线 / 线轴 | 金币、点券、货币 |
-| 资源 dye | 染料 / 染色 | 颜料瓶、颜料 |
-| 资源 echo | 回响 / 余音 | 魔法回声、灵力 |
-| 资源 starlight | 星光 | 星尘、星碎 |
-| 地形变化 | 织法 / 织纹 / 织补 | 刷新、重开图 |
-| 事件 | 织机的动静 / 潮汐 / 风声 | 弹窗、系统提示 |
-| 契约 | 契 / 织约 | 任务、日常、副本 |
-| NPC | 织者 / 守望者 / 使节 | NPC、角色、npc 对话 |
-| 失败/危险 | 脱线、磨损、松脱 | 死亡、杀戮、血、尸体 |
-| 玩家成就 | 你的纹样 / 你织出的图案 | 段位、冲榜、吊打 |
+| resource thread | thread, yarn, spool (zh: 织线 / 丝线 / 线轴) | gold, coins, currency |
+| resource dye | dye, tint, stain (zh: 染料 / 染色) | paint bottle, pigment |
+| resource echo | echo, resonance, lingering note (zh: 回响 / 余音) | magic echo, mana |
+| resource starlight | starlight (zh: 星光) | stardust, star shards |
+| terrain change | weave, weave pattern, darning (zh: 织法 / 织纹 / 织补) | refresh, reroll the map |
+| event | the Loom stirring, tide, wind in the threads (zh: 织机的动静 / 潮汐 / 风声) | popup, system message |
+| contract | pact, weave-bond (zh: 契 / 织约) | quest, daily, dungeon |
+| NPC | weaver, watcher, envoy (zh: 织者 / 守望者 / 使节) | NPC, character, npc dialogue |
+| failure / danger | unravelled, worn, coming loose (zh: 脱线 / 磨损 / 松脱) | death, kill, blood, corpse |
+| player achievement | your pattern, the figure you wove (zh: 你的纹样 / 你织出的图案) | rank, leaderboard, domination |
 
-**句式建议**：短句、留白、第二人称温和（"线还绷着"而不是"你必须立刻"）。
-每条叙事 ≤ 1000 字符（schema 上限），事件/契约文案建议 ≤ 80 字符一屏读完。
+**Sentence style**: short lines, room to breathe, a gentle second person ("the thread is still taut"
+rather than "you must do this immediately"). Each narrative entry is ≤1000 characters (the schema
+cap); event and contract copy reads best at ≤80 characters so it fits one screen.
 
-## 2. 禁词表（全文公布，机器扫描逐字比对）
+## 2. Blocked words (published in full; the machine compares them literally)
 
-匹配方式：**en 大小写不敏感子串匹配；zh 子串匹配**。命中任一词即拒绝。
-词表唯一源：`packages/mod-schema/src/blocked-words.json`（本页为发布时镜像，
-以仓库文件为准）。
+Matching: **en = case-insensitive substring match; zh = substring match**. A hit on any word means
+rejection. Single source of truth: `packages/mod-schema/src/blocked-words.json` (this page is a
+mirror at publication time; the repository file wins).
 
-### 英文（46 词）
+### English (46 words)
 
 - `casino`
 - `gambling`
@@ -81,7 +85,11 @@ MyKismet 的世界观是一台巨大的织机（The Loom），世界由线织成
 - `noob`
 - `loser`
 
-### 中文（42 词）
+### Chinese (42 words)
+
+> The entries below are the literal keywords matched against zh-locale text, so they stay in
+> Chinese on purpose — they are the wordlist itself, not untranslated prose. One of them,
+> `免费KP` ("free KP"), is a mixed-script keyword and is written exactly as the scanner stores it.
 
 - 赌博
 - 诈骗
@@ -126,35 +134,39 @@ MyKismet 的世界观是一台巨大的织机（The Loom），世界由线织成
 - 封你号
 - 智障
 
-> 词表只增不减的语义由仓库 history 保证；改版重提永远免费，命中拒因会在
-> 报告里逐条给出（路径 + 命中词 + 改写建议）。
+> The wordlist only grows, never shrinks (guaranteed by repository history). Fixing and resubmitting
+> is always free, and a hit is reported item by item in the report (path + matched word + rewrite
+> suggestion).
 
-## 3. 正向协议（v1 叙事红线）
+## 3. Positive protocol (v1 narrative red lines)
 
-1. **无数字**：叙事文本中不出现阿拉伯数字（0-9）。QA 的 `narrative_clean`
-   断言会拒绝。数字一律用汉字（"三根线"）或完全改写。
-2. **无恐吓**：不写自残、威胁、歧视、成瘾诱导（词表已覆盖大部分；语义层
-   还有观察层 LLM 扫描打标，见 SSOT 13.7）。
-3. **不冒充官方**：不出现"官方""MyKismet 官方认证"等字样；mod 是第三方织法。
-4. **双语逐键配对**：`narrative.en` 与 `narrative.zh` 的键集必须完全相同
-   （D-16：缺 zh 直接拒绝）。先写 en 还是先写 zh 都行，键名保持
-   `^[a-z0-9_]+$`。
-5. **品牌词**：不使用其他产品/商标名（商标嫌疑会被观察层标注）。
-6. **事件文案必须经得起确定性重放**：同一事件每次触发显示同一句话——
-   不要在文案里写"刚刚""本次"这类依赖真实时间的词。
+1. **No digits**: narrative text must not contain Arabic numerals (0-9). QA's `narrative_clean`
+   assertion rejects them. Write numbers as words ("three strands") or rewrite the line.
+2. **No fear**: no self-harm, threats, discrimination or addiction baiting (the wordlist covers most
+   of it; a semantic observation layer also scans and flags, see SSOT 13.7).
+3. **Do not impersonate the official team**: do not claim to be official — avoid wording such as
+   "official" or "MyKismet 官方认证" ("officially certified by MyKismet"). A mod is a third-party
+   weave.
+4. **Bilingual key-by-key pairing**: `narrative.en` and `narrative.zh` must have exactly the same
+   key set (D-16: a missing zh is rejected outright). Write en or zh first, either order; keep key
+   names matching `^[a-z0-9_]+$`.
+5. **Brand words**: do not use other products' or trademarks' names (suspected trademarks get
+   flagged by the observation layer).
+6. **Event copy must survive deterministic replay**: the same event shows the same sentence every
+   time it fires — never write time-dependent words such as "just now" or "this time".
 
-## 4. 事件与契约文案的位置
+## 4. Where event and contract copy lives
 
-- 事件：`narrative_key` 指向 `narrative` 里的一条键（en/zh 各一份）。
-  引擎触发时按键渲染，参数 `{event}` `{cx}` `{cy}` 会传入。
-- 契约：`name_key` 同理；契约的展示名与描述都取自该键（manifest v1 没有
-  独立 desc 字段）。
-- NPC：`name_key` 既是名字也是 TALK 的默认回应文本（en/zh 各一份）。
+- Events: `narrative_key` points at one key in `narrative` (one en, one zh). The engine renders it
+  by key when the event fires, passing the parameters `{event}` `{cx}` `{cy}`.
+- Contracts: `name_key` works the same way; both the display name and the description come from
+  that key (manifest v1 has no separate desc field).
+- NPC: `name_key` is both the name and the default TALK response text (one en, one zh).
 
-## 5. 自查清单（提交前）
+## 5. Self-check list (before submitting)
 
-- [ ] `kismet-mod validate` 通过（它跑的就是线上同一份实现）
-- [ ] en/zh 键集 diff = 0
-- [ ] 所有叙事文本无数字
-- [ ] 逐条比对上面的禁词表（子串匹配，注意大小写）
-- [ ] 事件文案读三遍：确定性、正向、织机隐喻
+- [ ] `kismet-mod validate` passes (it runs the same implementation as the server)
+- [ ] en/zh key set diff = 0
+- [ ] no digits anywhere in narrative text
+- [ ] checked every entry against the blocked-word list above (substring match, mind the case)
+- [ ] read the event copy three times: deterministic, positive, inside the Loom metaphor

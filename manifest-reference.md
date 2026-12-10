@@ -1,10 +1,13 @@
-# manifest.json 参考（manifest-reference）——SSOT 13.3 全字段
+> 中文版：[manifest-reference.zh-CN.md](./manifest-reference.zh-CN.md)
 
-> schema 冻结于 SSOT §13.3；本页是**面向作者的完整说明 + 反例集**。
-> 校验器 = `kismet-mod validate` = 线上提交流水线，同一份实现（D10）。
-> 所有字段名、限额、区间以本页与报错信息为准；报错自带 `fix:` 一行。
+# manifest.json reference — every field in SSOT 13.3
 
-## 0. 顶层结构
+> The schema is frozen at SSOT §13.3; this page is the **author-facing description plus a set of
+> counter-examples**. The validator = `kismet-mod validate` = the server's submission pipeline,
+> one implementation (D10). All field names, limits and ranges are authoritative as written here
+> and in the error output; every error carries its own `fix:` line.
+
+## 0. Top-level shape
 
 ```json
 {
@@ -24,25 +27,25 @@
 }
 ```
 
-manifest 是**严格对象**：出现任何未声明字段一律拒绝（这是 R6 无代码红线的
-第一道防线——没有字段能携带可执行内容）。
+The manifest is a **strict object**: any undeclared field is rejected outright (this is the first
+line of defence for the R6 no-code red line — no field can carry executable content).
 
-## 1. 头部字段
+## 1. Header fields
 
-| 字段 | 类型 | 规则 |
+| Field | Type | Rule |
 |------|------|------|
-| `slug` | string | `^[a-z0-9-]{3,32}$`，全局唯一（版本更新用同 slug） |
-| `schema_version` | string | v1 必须为 `"1"`；不认识的版本 → 拒绝并提示升级 CLI |
-| `name` | {en, zh} | 各 1..80 字符，非空（双语强制） |
-| `version` | string | semver，如 `1.0.0`（major/minor 会重置并入闸门累计） |
-| `engine_min` | string | semver：要求的最低引擎版本 |
-| `author` | string | 1..64 字符 |
-| `official` | boolean | 第三方包恒为 `false`；`true` 仅 0 号官方包 |
-| `locales` | array | 必须恰好 `["en", "zh"]`（各出现一次） |
+| `slug` | string | `^[a-z0-9-]{3,32}$`, globally unique (version updates reuse the same slug) |
+| `schema_version` | string | must be `"1"` for v1; an unknown version → rejected, with a prompt to upgrade the CLI |
+| `name` | {en, zh} | 1..80 characters each, non-empty (bilingual is mandatory) |
+| `version` | string | semver, e.g. `1.0.0` (major/minor resets the accumulated gate data) |
+| `engine_min` | string | semver: the minimum engine version required |
+| `author` | string | 1..64 characters |
+| `official` | boolean | always `false` for third-party packages; `true` only for official package #0 |
+| `locales` | array | must be exactly `["en", "zh"]` (each appearing once) |
 
-## 2. 九槽字段（§1A.3 冻结限额）
+## 2. The nine slots (§1A.3 frozen limits)
 
-### terrain（≤4）
+### terrain (≤4)
 
 ```json
 { "id": "sandline", "name_key": "t_sandline", "walkable": true,
@@ -50,30 +53,30 @@ manifest 是**严格对象**：出现任何未声明字段一律拒绝（这是 
   "color": "#E8D8A8", "weight_in_mod_pool": 0.4 }
 ```
 
-| 字段 | 规则 |
+| Field | Rule |
 |------|------|
-| `id` | `^[a-z0-9_]{3,32}$`；注册进引擎时自动加命名空间前缀 `slug:` |
-| `name_key` | `^[a-z0-9_]{3,64}$`，指向 narrative 键（建议） |
-| `walkable` | boolean；引擎侧映射为 `passable` |
-| `fray_resist` | 0..0.8。**v1 语义**：mod 地形不被 fray 侵蚀、不扣血（`infectable:false, hpCost:0`），该值为抗传染强度的声明值，详见 effects-whitelist.md |
-| `resource_bonus` | 可选；四资源键 `thread/dye/echo/starlight`，值 0..1。**取值最大的键**成为该地形的产出资源（≤0 = 无产出） |
-| `color` | 6 位 hex `#RRGGBB` |
-| `weight_in_mod_pool` | 0..1，**本 mod 内 Σ ≤ 1.0**（0 = 不进池） |
+| `id` | `^[a-z0-9_]{3,32}$`; the engine prefixes it with the namespace `slug:` on registration |
+| `name_key` | `^[a-z0-9_]{3,64}$`, points at a narrative key (recommended) |
+| `walkable` | boolean; mapped to `passable` on the engine side |
+| `fray_resist` | 0..0.8. **v1 semantics**: mod terrain is not eroded by fray and costs no HP (`infectable:false, hpCost:0`); this value is a declared "resistance strength" number, see effects-whitelist.md |
+| `resource_bonus` | optional; four resource keys `thread/dye/echo/starlight`, values 0..1. The **key with the largest value** becomes this terrain's produced resource (≤0 = no output) |
+| `color` | 6-digit hex `#RRGGBB` |
+| `weight_in_mod_pool` | 0..1, **Σ ≤ 1.0 within this mod** (0 = not in the pool) |
 
-### structures（≤3）
+### structures (≤3)
 
 ```json
 { "id": "dune_altar", "name_key": "s_dune_altar", "cost": { "thread": 8 },
   "effect": { "scan_radius": 1 }, "icon": "icons/dune_altar.svg" }
 ```
 
-- `cost`：整数 ≥0，**Σ ≥ thread×5**（防零成本刷效果，§13.10）。
-- `effect`：**白名单四键**（见 effects-whitelist.md），区间外拒绝：
-  `scan_radius` 1..2（整数）/ `resource_bonus` 0..1 /
-  `inventory_capacity` 25..50（整数）/ `fray_resist` 0..0.8。
-- `icon`：可选，必须是包内真实存在的 `icons/<id>.svg`。
+- `cost`: integers ≥0, **Σ ≥ thread×5** (prevents zero-cost effect farming, §13.10).
+- `effect`: the **four whitelisted keys** (see effects-whitelist.md); anything outside the ranges is
+  rejected: `scan_radius` 1..2 (integer) / `resource_bonus` 0..1 /
+  `inventory_capacity` 25..50 (integer) / `fray_resist` 0..0.8.
+- `icon`: optional, must be a real `icons/<id>.svg` inside the package.
 
-### events（≤5）
+### events (≤5)
 
 ```json
 { "id": "sand_tide", "name_key": "e_sand_tide",
@@ -82,15 +85,15 @@ manifest 是**严格对象**：出现任何未声明字段一律拒绝（这是 
   "narrative_key": "n_sand_tide" }
 ```
 
-- `tick_probability`：>0 且 **≤ 0.0005**（§13.10）。
-- `terrain_any`：**必填、≥1 项，且必须 ⊆ 本 mod 自己的 terrain id**
-  （§13.4：mod 事件只在本 mod 地形上触发；引擎 tick 对无匹配地形的 chunk
-  直接跳过动作）。
-- `effect.resource_add`：每个资源整数 **0..2**（§13.10）；触发时在本 chunk
-  选一块产出该资源的 tile，`abundance = min(3, +n)`（§3.5 cap 3）。
-- `narrative_key`：指向 narrative 键（en+zh）。
+- `tick_probability`: >0 and **≤ 0.0005** (§13.10).
+- `terrain_any`: **required, at least one entry, and must be ⊆ this mod's own terrain ids**
+  (§13.4: a mod event only fires on that mod's terrain; on a chunk with no matching terrain the
+  engine tick skips the action entirely).
+- `effect.resource_add`: integers **0..2** per resource (§13.10); when it fires, one tile in this
+  chunk is chosen that produces that resource, with `abundance = min(3, +n)` (§3.5 cap 3).
+- `narrative_key`: points at a narrative key (en+zh).
 
-### contracts（≤2）
+### contracts (≤2)
 
 ```json
 { "id": "weave_the_dunes", "tier": "mid",
@@ -98,21 +101,21 @@ manifest 是**严格对象**：出现任何未声明字段一律拒绝（这是 
   "name_key": "c_weave_dunes" }
 ```
 
-- `goal`：**恰好一个键**（一个 goal = 一个契约阶段，M5 裁决）。
-- 键必须 ∈ 冻结的 11 词表 `ContractMetric`：
+- `goal`: **exactly one key** (one goal = one contract stage, M5 ruling).
+- The key must be in the frozen 11-word `ContractMetric` vocabulary:
   `harvest_thread` `harvest_dye` `harvest_echo` `harvest_starlight`
   `structures_built` `pledge_points` `tiles_scanned` `chunks_explored`
-  `plans_executed` `studies` `talks`。
-- `reward_kp`：**1..60**（对齐官方 5/20/60）。
-- 目标值 `goal` 的值：整数 ≥1。
+  `plans_executed` `studies` `talks`.
+- `reward_kp`: **1..60** (aligned with the official 5/20/60).
+- The goal's value: an integer ≥1.
 
-> ⚠️ **已记档的规格冲突**：SSOT 13.3 示例里写的
-> `"goal": {"structure_place_total": 10}` **不在词表内，校验器拒绝**，
-> 报错 fix 明确提示 `use structures_built`。正确写法：
-> `"goal": { "structures_built": 10 }`。SSOT 原文不动，以本页与
-> 校验器为准（引擎按 `structures_built` 计数）。
+> ⚠️ **Known spec conflict, on record**: the example in SSOT 13.3 writes
+> `"goal": {"structure_place_total": 10}`, which **is not in the vocabulary and the validator
+> rejects it**; the fix line tells you `use structures_built`. The correct form is
+> `"goal": { "structures_built": 10 }`. The SSOT text is left untouched — this page and the
+> validator are authoritative (the engine counts `structures_built`).
 
-### npc（≤1）
+### npc (≤1)
 
 ```json
 { "id": "dune_hermit", "name_key": "n_dune_hermit", "archetype": "sage",
@@ -120,89 +123,90 @@ manifest 是**严格对象**：出现任何未声明字段一律拒绝（这是 
   "can_promise": ["directions", "lore"] }
 ```
 
-- `archetype`：官方 8 人格基调之一（小写标识符，如 `sage`）。
-- `topics`：≤24 项，建议只引用本 mod 的地形/结构 id（可谈论面）。
-- `can_promise`：`directions` / `lore` / `history` 至少一项、至多三项
-  （禁道具、禁状态、禁坐标）。
+- `archetype`: one of the 8 official personality tones (a lowercase identifier such as `sage`).
+- `topics`: ≤24 entries; recommended to reference only this mod's terrain/structure ids (the
+  conversation surface).
+- `can_promise`: at least one and at most three of `directions` / `lore` / `history`
+  (no items, no states, no coordinates).
 
-### narrative（键 ≤200，en+zh 逐键配对）
+### narrative (≤200 keys, en+zh paired key by key)
 
-内嵌写法：
+Inline form:
 
 ```json
 "narrative": { "en": { "n_key": "..." }, "zh": { "n_key": "..." } }
 ```
 
-或文件写法（两者可并存，校验器合并后配对）：
+Or file form (both may coexist; the validator merges them and then pairs):
 
 ```json
 "i18n": { "en": "narrative/en.json", "zh": "narrative/zh.json" }
 ```
 
-缺 zh（或缺 en）→ 拒绝（D-16）。文本 ≤1000 字符，无数字、无禁词
-（见 narrative-guide.md）。
+Missing zh (or missing en) → rejected (D-16). Text ≤1000 characters, no digits, no blocked words
+(see narrative-guide.md).
 
-### visual（调色 token ≤8）
+### visual (palette tokens ≤8)
 
 ```json
 "visual": { "palette": { "accent": "#C2A15C" } }
 ```
 
-值必须 hex；至少 1 个、至多 8 个 token。
+Values must be hex; at least 1 and at most 8 tokens.
 
-### icons（内嵌 SVG ≤10）
+### icons (inline SVG ≤10)
 
 ```json
 "icons": { "dune_altar": "<svg …>…</svg>" }
 ```
 
-与 `icons/*.svg` 文件合计 ≤10。单文件 ≤20KB；必须以 `<svg` 开头、
-`</svg>` 结尾；**禁止 `<script>`、`<foreignObject>`、`on*=` 内联事件**。
+Inline icons plus `icons/*.svg` files total ≤10. A single file ≤20KB; it must start with `<svg`
+and end with `</svg>`; **`<script>`, `<foreignObject>` and inline `on*=` handlers are forbidden**.
 
-## 3. 包级硬限额
+## 3. Package-level hard limits
 
-| 项 | 限额 |
+| Item | Limit |
 |----|------|
-| 包体（解压后总字节） | ≤ 2,000,000（§24 MOD_PKG_MAX_BYTES） |
-| 包内文件数 | ≤ 100 |
-| 允许后缀 | `.json` `.svg` `.md` `.txt`（其余一律拒，E5005） |
-| 单 SVG | ≤ 20,000 字节 |
-| 解压比 | ≤ 200:1（zip 炸弹防护） |
+| Package (total bytes after extraction) | ≤ 2,000,000 (§24 MOD_PKG_MAX_BYTES) |
+| Files in the package | ≤ 100 |
+| Allowed extensions | `.json` `.svg` `.md` `.txt` (everything else is rejected, E5005) |
+| Single SVG | ≤ 20,000 bytes |
+| Compression ratio | ≤ 200:1 (zip-bomb protection) |
 
-## 4. 反例集（每条都是真实拒绝路径）
+## 4. Counter-examples (each one is a real rejection path)
 
-| # | 反例 | 拒因 / fix 要点 |
+| # | Counter-example | Reason / fix in short |
 |---|------|----------------|
-| 1 | `"goal": {"structure_place_total": 10}` | **use structures_built**（词表外，见上文冲突说明） |
-| 2 | `"reward_kp": 100` | 超 60 上限 → 降到 1..60（官方 5/20/60） |
-| 3 | `"trigger": {"terrain_any": ["not_mine"]}` | 引用了本 mod 未声明的地形 id |
-| 4 | `"terrain_any"` 缺失 | 必填，至少一项 |
-| 5 | `"script": "alert(1)"` | 未声明字段 + R6 代码字段 → 删除 |
-| 6 | `icons.evil = "<svg onload=…><script>…"` | R6：script / 事件处理器 |
-| 7 | 5 个 terrain | 九槽限额 ≤4 |
-| 8 | `"locales": ["en"]` | 必须恰好 en+zh |
-| 9 | narrative 只有 en 键 | 缺 zh，逐键配对失败 |
-| 10 | `"tick_probability": 0.001` | 超 0.0005 |
-| 11 | `"resource_add": {"dye": 3}` | 单事件单资源 ≤2 |
-| 12 | `"cost": {"thread": 2}` | Σ < thread×5（零成本刷效果） |
-| 13 | `"effect": {"spawn_gold": 1}` | 效果键白名单外 |
-| 14 | `weight_in_mod_pool` Σ = 1.2 | 本 mod 内 Σ ≤ 1.0 |
-| 15 | 包内 `payload.js` / `run.sh` | 后缀白名单（E5005） |
-| 16 | 叙事文本含禁词（子串命中） | E5001，报告给出命中词与改写建议 |
-| 17 | `"color": "red"` | 必须 `#RRGGBB` |
-| 18 | zip 内路径 `../../etc/passwd` | zip-slip 拒绝 |
-| 19 | 压缩比 1000:1 的条目 | zip 炸弹防护 |
-| 20 | `schema_version: "99"` | 升级 kismet-mod |
+| 1 | `"goal": {"structure_place_total": 10}` | **use structures_built** (outside the vocabulary, see the conflict note above) |
+| 2 | `"reward_kp": 100` | above the 60 cap → bring it to 1..60 (official 5/20/60) |
+| 3 | `"trigger": {"terrain_any": ["not_mine"]}` | references a terrain id this mod does not declare |
+| 4 | `"terrain_any"` missing | required, at least one entry |
+| 5 | `"script": "alert(1)"` | undeclared field + R6 code field → remove it |
+| 6 | `icons.evil = "<svg onload=…><script>…"` | R6: script / event handler |
+| 7 | 5 terrains | nine-slot limit ≤4 |
+| 8 | `"locales": ["en"]` | must be exactly en+zh |
+| 9 | narrative has only en keys | missing zh, key-by-key pairing fails |
+| 10 | `"tick_probability": 0.001` | above 0.0005 |
+| 11 | `"resource_add": {"dye": 3}` | ≤2 per resource per event |
+| 12 | `"cost": {"thread": 2}` | Σ < thread×5 (zero-cost effect farming) |
+| 13 | `"effect": {"spawn_gold": 1}` | effect key outside the whitelist |
+| 14 | `weight_in_mod_pool` Σ = 1.2 | Σ ≤ 1.0 within this mod |
+| 15 | `payload.js` / `run.sh` in the package | extension whitelist (E5005) |
+| 16 | narrative text contains a blocked word (substring hit) | E5001, the report names the hit and suggests a rewrite |
+| 17 | `"color": "red"` | must be `#RRGGBB` |
+| 18 | path `../../etc/passwd` inside the zip | zip-slip rejection |
+| 19 | an entry with a 1000:1 compression ratio | zip-bomb protection |
+| 20 | `schema_version: "99"` | upgrade kismet-mod |
 
-## 5. 字段 → 引擎的映射（§13.4，供参考）
+## 5. Field → engine mapping (§13.4, for reference)
 
-| manifest | 引擎注册行 |
+| manifest | engine registration row |
 |----------|-----------|
-| terrain.id | `slug:terrain.id`（命名空间防跨 mod 撞 id） |
+| terrain.id | `slug:terrain.id` (namespace prevents id collisions across mods) |
 | walkable | `passable` |
-| resource_bonus 最大键 | `resource`（≤0 → null） |
-| fray_resist | `frayResist` + `infectable:false, hpCost:0`（v1） |
-| color / name_key / weight_in_mod_pool | 原样保留（渲染与池采样） |
+| resource_bonus, largest key | `resource` (≤0 → null) |
+| fray_resist | `frayResist` + `infectable:false, hpCost:0` (v1) |
+| color / name_key / weight_in_mod_pool | kept as-is (rendering and pool sampling) |
 | event | `{p_per_tick, terrain_any, effect.resource_add, narrative_key}` |
-| contract | 1 阶段 ContractTemplate 行，badge = `mod:slug:cid` |
-| npc | 官方 npc 行同形状（thread=archetype，文本取 name_key 叙事） |
+| contract | one-stage ContractTemplate row, badge = `mod:slug:cid` |
+| npc | same shape as an official npc row (thread=archetype, text taken from the name_key narrative) |
